@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090c11" />
+    <meta name="description" content="DELTAX6 Mythic Armor — explore a standing armored character in 3D." />
+    <title>DELTAX6 — Mythic Armor</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main>
+      <section class="experience" id="experience" aria-label="Mythic armor 3D experience">
+        <div class="stone-field" aria-hidden="true"></div>
+        <div class="scene-shell" aria-label="Interactive 3D character viewer">
+          <div class="scene-aura" aria-hidden="true"></div>
+          <div class="two-d-fallback" id="twoDFallback" hidden>
+            <img src="./assets/gipsy-avenger-standing-preview.png" alt="Standing Gipsy Avenger character." />
+            <span>STANDING CHARACTER</span>
+          </div>
+          <div class="stage-loading" id="stageLoading" role="status">
+            <span class="loading-orbit"></span>
+            <span>LOADING</span>
+          </div>
+          <canvas id="scene" tabindex="0" aria-label="3D view of the masked armored character. Use the arrow buttons or arrow keys to inspect it."></canvas>
+          <div class="stage-error" id="stageError" hidden>
+            <strong>3D VIEW UNAVAILABLE</strong>
+          </div>
+          <div class="drag-hint" id="dragHint"><span class="drag-hint__icon" aria-hidden="true">↔</span> DRAG TO ROTATE</div>
+        </div>
+
+        <header class="topbar">
+          <a class="wordmark" href="#experience" aria-label="Deltax6 home">
+            <span>DELTA<span class="wordmark__x">X</span><span class="wordmark__six">6</span></span>
+          </a>
+          <nav class="topnav" aria-label="Main navigation">
+            <a class="topnav__active" href="#experience">ARMOR</a>
+            <a href="#artifact">ARTIFACT</a>
+            <a href="#contact">CONTACT</a>
+          </nav>
+        </header>
+
+        <div class="editorial-copy">
+          <p class="eyebrow"><span class="eyebrow__rule"></span> DELTAX6</p>
+          <h1>MYTHIC<br /><em>ARMOR.</em></h1>
+        </div>
+
+        <aside class="control-panel" aria-label="Character controls">
+          <div class="panel-head">
+            <div>
+              <h2>Armor finish</h2>
+            </div>
+            <span class="panel-mark" aria-hidden="true">✳</span>
+          </div>
+          <div class="swatches" role="group" aria-label="Outfit presets">
+            <button class="swatch is-selected" type="button" data-preset="chrome" aria-label="Chrome outfit" aria-pressed="true"><span class="swatch__chip swatch__chip--chrome"></span><span>CHROME</span></button>
+            <button class="swatch" type="button" data-preset="citrus" aria-label="Citrus outfit" aria-pressed="false"><span class="swatch__chip swatch__chip--citrus"></span><span>CITRUS</span></button>
+            <button class="swatch" type="button" data-preset="lilac" aria-label="Lilac outfit" aria-pressed="false"><span class="swatch__chip swatch__chip--lilac"></span><span>LILAC</span></button>
+            <button class="swatch" type="button" data-preset="obsidian" aria-label="Obsidian outfit" aria-pressed="false"><span class="swatch__chip swatch__chip--obsidian"></span><span>OBSIDIAN</span></button>
+            <button class="swatch" type="button" data-preset="emerald" aria-label="Emerald outfit" aria-pressed="false"><span class="swatch__chip swatch__chip--emerald"></span><span>EMERALD</span></button>
+          </div>
+          <div class="panel-divider"></div>
+          <div class="panel-foot">
+            <span><i class="mini-energy"></i> VIOLET CORE</span>
+            <div class="orbit-pad" role="group" aria-label="Keyboard and button camera controls">
+              <button type="button" data-orbit="up" aria-label="Tilt view upward">↑</button>
+              <button type="button" data-orbit="left" aria-label="Rotate view left">←</button>
+              <button type="button" data-orbit="down" aria-label="Tilt view downward">↓</button>
+              <button type="button" data-orbit="right" aria-label="Rotate view right">→</button>
+            </div>
+            <button class="reset-button" id="resetView" type="button"><span aria-hidden="true">↺</span> RESET VIEW</button>
+          </div>
+        </aside>
+
+      </section>
+
+      <section class="artifact-section" id="artifact" aria-labelledby="artifactTitle">
+        <div class="artifact-copy">
+          <p class="eyebrow eyebrow--light"><span class="eyebrow__rule"></span> SWORD</p>
+          <h2 id="artifactTitle">THE MYTHIC<br /><em>SWORD.</em></h2>
+          <p>Dark steel, polished chrome, and a violet core.</p>
+        </div>
+        <div class="artifact-specs">
+          <div><strong>CHROME & DARK STEEL</strong></div>
+          <div><strong>VIOLET ENERGY CORE</strong></div>
+          <div><strong>CITRUS ENGRAVING</strong></div>
+        </div>
+      </section>
+
+      <section class="contact-section" id="contact" aria-labelledby="contactTitle">
+        <div class="contact-heading">
+          <p class="eyebrow"><span class="eyebrow__rule"></span> CONTACT</p>
+          <h2 id="contactTitle">Tell me what<br />you’re building.</h2>
+          <p>Project enquiries and collaborations.</p>
+        </div>
+        <form class="contact-form" id="contactForm">
+          <div class="contact-form__row">
+            <label for="contactName">NAME<input id="contactName" name="name" autocomplete="name" required /></label>
+            <label for="contactEmail">EMAIL<input id="contactEmail" name="email" type="email" autocomplete="email" required /></label>
+          </div>
+          <label for="contactMessage">PROJECT DETAILS<textarea id="contactMessage" name="message" rows="4" required></textarea></label>
+          <div class="contact-form__actions">
+            <button type="submit">SEND MESSAGE <span aria-hidden="true">↗</span></button>
+            <span id="contactStatus" role="status">Opens in your email app.</span>
+          </div>
+        </form>
+        <div class="contact-links">
+          <a href="mailto:tellahian@gmail.com">tellahian@gmail.com</a>
+          <a href="https://wa.me/254769706921?text=Hello%2C%20I%20came%20across%20your%20website%20and%20would%20like%20to%20discuss%20a%20project." target="_blank" rel="noreferrer">WHATSAPP ↗</a>
+        </div>
+        <span class="footer-credit">© DELTAX6</span>
+      </section>
+    </main>
+    <script>
+      window.addEventListener('error', (event) => {
+        if (event.target?.id !== 'mainModule') return;
+        document.querySelector('#stageLoading').classList.add('is-hidden');
+        document.querySelector('#twoDFallback').hidden = false;
+        document.querySelector('#stageError').hidden = false;
+        document.querySelector('#experience').classList.add('two-d-active');
+      }, true);
+    </script>
+    <script id="mainModule" type="module" src="./src/main.js"></script>
+    <script type="module" src="./src/contact.js"></script>
+  </body>
+</html>
