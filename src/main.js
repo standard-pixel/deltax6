@@ -10,9 +10,7 @@ const errorPanel = document.querySelector('#stageError');
 const hint = document.querySelector('#dragHint');
 const experience = document.querySelector('#experience');
 const pauseButton = document.querySelector('#pauseScene');
-const soundToggle = document.querySelector('#soundToggle');
-const introSound = document.querySelector('#introSound');
-const fireSound = document.querySelector('#fireSound');
+const gearSound = document.querySelector('#gearSound');
 const presetButtons = [...document.querySelectorAll('[data-preset]')];
 const resetButton = document.querySelector('#resetView');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -93,6 +91,40 @@ controls.rotateSpeed = 0.55;
 controls.zoomSpeed = 0.72;
 controls.autoRotate = false;
 
+let lastViewAngles = readViewAngles();
+let gearStopTimer = null;
+
+function readViewAngles() {
+  const spherical = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+  return { theta: spherical.theta, phi: spherical.phi };
+}
+
+function stopGearSound() {
+  if (gearStopTimer !== null) window.clearTimeout(gearStopTimer);
+  gearStopTimer = null;
+  gearSound.pause();
+  gearSound.currentTime = 0;
+}
+
+function playGearWhileRotating() {
+  if (scenePaused || !pageVisible) return;
+  if (gearSound.paused) {
+    gearSound.loop = true;
+    gearSound.volume = 0.45;
+    gearSound.play().catch(() => {});
+  }
+  if (gearStopTimer !== null) window.clearTimeout(gearStopTimer);
+  gearStopTimer = window.setTimeout(stopGearSound, 160);
+}
+
+controls.addEventListener('change', () => {
+  const current = readViewAngles();
+  const deltaTheta = Math.atan2(Math.sin(current.theta - lastViewAngles.theta), Math.cos(current.theta - lastViewAngles.theta));
+  const rotated = Math.abs(deltaTheta) > 0.00015 || Math.abs(current.phi - lastViewAngles.phi) > 0.00015;
+  lastViewAngles = current;
+  if (rotated) playGearWhileRotating();
+});
+
 const animationStart = performance.now();
 let character = null;
 let characterHeight = 3.25;
@@ -100,10 +132,8 @@ let firstInteraction = false;
 let activePreset = 'chrome';
 let pageVisible = true;
 let scenePaused = false;
-let soundEnabled = true;
 let introStart = null;
 let pauseStartedAt = null;
-let resumeIntroAudio = false;
 let introComplete = false;
 const materialRecords = [];
 let mixer = null;
@@ -201,7 +231,6 @@ function frameCharacter(root) {
   character = root;
   introStart = performance.now();
   turntable.scale.setScalar(0.025);
-  playIntroSound();
   camera.position.copy(defaultCamera);
   controls.target.copy(defaultTarget);
   controls.update();
@@ -219,16 +248,13 @@ function setScenePaused(paused) {
   scenePaused = paused;
   if (paused) {
     pauseStartedAt = performance.now();
-    resumeIntroAudio = !introSound.paused;
-    introSound.pause(); fireSound.pause();
+    stopGearSound();
   } else if (pauseStartedAt !== null) {
     const shift = performance.now() - pauseStartedAt;
     if (introStart !== null) introStart += shift;
     for (const record of materialRecords) if (record.transition) record.transition.startedAt += shift;
     previousFrame = performance.now();
     pauseStartedAt = null;
-    if (resumeIntroAudio && soundEnabled) introSound.play().catch(() => {});
-    resumeIntroAudio = false;
   }
   experience.classList.toggle('is-paused', paused);
   controls.enabled = !paused;
@@ -236,20 +262,6 @@ function setScenePaused(paused) {
   pauseButton.querySelector('.pause-scene__label').textContent = paused ? 'RESUME' : 'PAUSE SCENE';
   pauseButton.querySelector('[aria-hidden="true"]').textContent = paused ? '▶' : 'Ⅱ';
 }
-
-function playIntroSound() {
-  if (!soundEnabled || !introSound) return;
-  introSound.currentTime = 0;
-  introSound.volume = 0.62;
-  introSound.play().catch(() => {});
-}
-
-let introSoundStarted = false;
-document.addEventListener('pointerdown', () => {
-  if (introSoundStarted || !soundEnabled) return;
-  introSoundStarted = true;
-  playIntroSound();
-}, { once: true, passive: true });
 
 const loader = new GLTFLoader();
 loader.load(
@@ -315,7 +327,10 @@ function animate() {
 }
 animate();
 
-document.addEventListener('visibilitychange', () => { pageVisible = !document.hidden; });
+document.addEventListener('visibilitychange', () => {
+  pageVisible = !document.hidden;
+  if (!pageVisible) stopGearSound();
+});
 renderer.domElement.addEventListener('pointerdown', () => {
   firstInteraction = true;
   hint.classList.add('is-dimmed');
@@ -339,18 +354,6 @@ function orbitBy(direction) {
 }
 document.querySelectorAll('[data-orbit]').forEach((button) => button.addEventListener('click', () => orbitBy(button.dataset.orbit)));
 pauseButton.addEventListener('click', () => setScenePaused(!scenePaused));
-soundToggle.addEventListener('click', () => {
-  soundEnabled = !soundEnabled;
-  if (!soundEnabled) { introSound.pause(); fireSound.pause(); }
-  soundToggle.textContent = soundEnabled ? 'SOUND ON' : 'SOUND OFF';
-  soundToggle.setAttribute('aria-pressed', String(soundEnabled));
-});
-document.querySelector('#playFireSound').addEventListener('click', () => {
-  if (!soundEnabled) return;
-  fireSound.currentTime = 0;
-  fireSound.volume = 0.82;
-  fireSound.play().catch(() => {});
-});
 canvas.addEventListener('keydown', (event) => {
   const directions = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
   if (!directions[event.key]) return;

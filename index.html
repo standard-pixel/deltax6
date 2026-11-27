@@ -32,8 +32,7 @@
             <span>LOADING</span>
           </div>
           <canvas id="scene" tabindex="0" aria-label="3D view of the masked armored character. Use the arrow buttons or arrow keys to inspect it."></canvas>
-          <audio id="introSound" src="./assets/impact-shine.mp3" preload="auto"></audio>
-          <audio id="fireSound" src="./assets/m4-fire.mp3" preload="auto"></audio>
+          <audio id="gearSound" src="./assets/ui-gear.mp3" preload="auto"></audio>
           <div class="stage-error" id="stageError" hidden>
             <strong>3D VIEW UNAVAILABLE</strong>
           </div>
@@ -81,10 +80,6 @@
               <button type="button" data-orbit="right" aria-label="Rotate view right">→</button>
             </div>
             <button class="reset-button" id="resetView" type="button"><span aria-hidden="true">↺</span> RESET VIEW</button>
-          </div>
-          <div class="sound-control">
-            <button type="button" id="playFireSound">FIRE SOUND</button>
-            <button type="button" id="soundToggle" aria-pressed="true">SOUND ON</button>
           </div>
         </aside>
 
