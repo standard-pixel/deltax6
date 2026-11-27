@@ -93,6 +93,8 @@ controls.autoRotate = false;
 
 let lastViewAngles = readViewAngles();
 let gearStopTimer = null;
+let rotationPointerActive = false;
+let gearPlayedDuringCurrentMotion = false;
 
 function readViewAngles() {
   const spherical = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
@@ -106,15 +108,20 @@ function stopGearSound() {
   gearSound.currentTime = 0;
 }
 
-function playGearWhileRotating() {
+function playGearOnce() {
   if (scenePaused || !pageVisible) return;
-  if (gearSound.paused) {
-    gearSound.loop = true;
-    gearSound.volume = 0.45;
-    gearSound.play().catch(() => {});
-  }
+  gearSound.loop = false;
+  gearSound.volume = 0.45;
+  gearSound.currentTime = 0;
+  gearSound.play().catch(() => {});
+}
+
+function stopGearAfterRotationSettles() {
   if (gearStopTimer !== null) window.clearTimeout(gearStopTimer);
-  gearStopTimer = window.setTimeout(stopGearSound, 160);
+  gearStopTimer = window.setTimeout(() => {
+    stopGearSound();
+    gearPlayedDuringCurrentMotion = false;
+  }, 110);
 }
 
 controls.addEventListener('change', () => {
@@ -122,8 +129,32 @@ controls.addEventListener('change', () => {
   const deltaTheta = Math.atan2(Math.sin(current.theta - lastViewAngles.theta), Math.cos(current.theta - lastViewAngles.theta));
   const rotated = Math.abs(deltaTheta) > 0.00015 || Math.abs(current.phi - lastViewAngles.phi) > 0.00015;
   lastViewAngles = current;
-  if (rotated) playGearWhileRotating();
+  if (!rotated) return;
+  if (rotationPointerActive) {
+    if (!gearPlayedDuringCurrentMotion) {
+      gearPlayedDuringCurrentMotion = true;
+      playGearOnce();
+    }
+    stopGearAfterRotationSettles();
+  }
 });
+
+canvas.addEventListener('pointerdown', (event) => {
+  if (scenePaused || (event.pointerType === 'mouse' && event.button !== 0)) return;
+  rotationPointerActive = true;
+  gearPlayedDuringCurrentMotion = false;
+}, { passive: true });
+window.addEventListener('pointerup', () => {
+  if (!rotationPointerActive) return;
+  rotationPointerActive = false;
+  gearPlayedDuringCurrentMotion = false;
+  stopGearSound();
+}, { passive: true });
+window.addEventListener('pointercancel', () => {
+  rotationPointerActive = false;
+  gearPlayedDuringCurrentMotion = false;
+  stopGearSound();
+}, { passive: true });
 
 const animationStart = performance.now();
 let character = null;
@@ -282,7 +313,7 @@ loader.load(
 );
 
 function resize() {
-  const rect = shell.getBoundingClientRect();
+  const rect = canvas.getBoundingClientRect();
   const width = Math.max(1, rect.width);
   const height = Math.max(1, rect.height);
   renderer.setSize(width, height, false);
@@ -349,6 +380,8 @@ function orbitBy(direction) {
   if (direction === 'down') spherical.phi = Math.min(controls.maxPolarAngle, spherical.phi + step);
   camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(spherical));
   controls.update();
+  playGearOnce();
+  stopGearAfterRotationSettles();
   firstInteraction = true;
   hint.classList.add('is-dimmed');
 }
@@ -365,6 +398,8 @@ resetButton.addEventListener('click', () => {
   camera.position.copy(defaultCamera);
   controls.target.copy(defaultTarget);
   controls.update();
+  playGearOnce();
+  stopGearAfterRotationSettles();
   if (character) character.rotation.set(0, 0, 0);
   if (firstInteraction) hint.classList.add('is-dimmed');
 });
