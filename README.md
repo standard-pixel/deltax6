@@ -1,21 +1,18 @@
 # DELTAX6 — Creative Portfolio
 
-DELTAX6 is a responsive portfolio site with an interactive standing Gipsy Avenger character showcase, a compact animation control panel, and a featured DELTAX5 studio section.
+DELTAX6 is a responsive portfolio site featuring an interactive standing character viewer and the DELTAX5 creative studio portfolio.
 
-## Character experience
+## Character viewer
 
-- Three.js viewer with orbit, zoom, outfit color presets, reset, and a pause control for mobile scrolling.
-- M4 weapon module with custom bone-based draw, fire, reload, and holster poses. Arm, wrist, and finger joints transition in sequence; the index finger presses the trigger on fire. A short neck turn and optional gear sound finish each pose.
-- Optional firing sound, muzzle flash, and tracer. Sound and scene controls remain in the viewer.
-- The supplied Gipsy Avenger model includes its original rig. Weapon motion is adapted to that rig because the M4 animation pack uses a separate first-person skeleton.
+- Three.js view with orbit, zoom, outfit colors, reset, mobile pause, and a short entrance scale animation.
+- The standing character model and its existing pose are left as supplied. No external rifle is attached or animated.
+- Entrance sound starts on page load where allowed and retries on the visitor's first pointer interaction. The sound controls also allow a visitor to play the firing sound directly.
 
-## Audio and motion assets
+## Assets
 
-- `assets/m4-fire.mp3` — optional firing sound.
-- `assets/impact-shine.mp3` — optional entrance sound.
-- `assets/ui-gear.mp3` — optional neck-turn sound.
-- `assets/m4-rifle.glb` — web-ready rifle model.
-- `assets/character-standing.glb` — web-ready rigged standing character.
+- `assets/character-standing.glb` — standing rigged character.
 - `assets/GipsyAvenger_Rigged_Blender.blend` — editable character scene.
+- `assets/impact-shine.mp3` — entrance sound.
+- `assets/m4-fire.mp3` — firing sound effect.
 
-The optional effects can be removed by reverting their related site changes and deleting the three MP3 files and the M4 module. The original DELTAX5 site is linked from the portfolio section and is not modified here.
+The optional sound assets and control changes are in a separate reversible commit. The DELTAX5 site is linked from the portfolio section and is not modified here.

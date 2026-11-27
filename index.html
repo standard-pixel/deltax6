@@ -32,10 +32,8 @@
             <span>LOADING</span>
           </div>
           <canvas id="scene" tabindex="0" aria-label="3D view of the masked armored character. Use the arrow buttons or arrow keys to inspect it."></canvas>
-          <div class="muzzle-flash" id="muzzleFlash" aria-hidden="true"></div>
-          <audio id="fireSound" src="./assets/m4-fire.mp3" preload="auto"></audio>
           <audio id="introSound" src="./assets/impact-shine.mp3" preload="auto"></audio>
-          <audio id="gearSound" src="./assets/ui-gear.mp3" preload="auto"></audio>
+          <audio id="fireSound" src="./assets/m4-fire.mp3" preload="auto"></audio>
           <div class="stage-error" id="stageError" hidden>
             <strong>3D VIEW UNAVAILABLE</strong>
           </div>
@@ -75,7 +73,7 @@
           </div>
           <div class="panel-divider"></div>
           <div class="panel-foot">
-            <span><i class="mini-energy"></i> M4 / MOTION</span>
+            <span><i class="mini-energy"></i> DRAG TO ROTATE</span>
             <div class="orbit-pad" role="group" aria-label="Keyboard and button camera controls">
               <button type="button" data-orbit="up" aria-label="Tilt view upward">↑</button>
               <button type="button" data-orbit="left" aria-label="Rotate view left">←</button>
@@ -84,11 +82,8 @@
             </div>
             <button class="reset-button" id="resetView" type="button"><span aria-hidden="true">↺</span> RESET VIEW</button>
           </div>
-          <div class="weapon-actions" role="group" aria-label="Weapon animations">
-            <button type="button" data-action="draw">DRAW</button>
-            <button type="button" data-action="fire">FIRE</button>
-            <button type="button" data-action="reload">RELOAD</button>
-            <button type="button" data-action="holster">HOLSTER</button>
+          <div class="sound-control">
+            <button type="button" id="playFireSound">FIRE SOUND</button>
             <button type="button" id="soundToggle" aria-pressed="true">SOUND ON</button>
           </div>
         </aside>
